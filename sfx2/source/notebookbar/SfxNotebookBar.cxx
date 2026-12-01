@@ -105,6 +105,8 @@ static OUString lcl_getAppName( vcl::EnumContext::Application eApp )
             return u"Draw"_ustr;
         case vcl::EnumContext::Application::Formula:
             return u"Formula"_ustr;
+        case vcl::EnumContext::Application::Base:
+            return u"Base"_ustr;
         default:
             return OUString();
     }
@@ -128,6 +130,9 @@ static void lcl_setNotebookbarFileName( vcl::EnumContext::Application eApp, cons
         case vcl::EnumContext::Application::Draw:
             officecfg::Office::UI::ToolbarMode::ActiveDraw::set( sFileName, aBatch );
             break;
+        case vcl::EnumContext::Application::Base:
+            officecfg::Office::UI::ToolbarMode::ActiveBase::set( sFileName, aBatch );
+            break;
         default:
             break;
     }
@@ -146,6 +151,8 @@ static OUString lcl_getNotebookbarFileName( vcl::EnumContext::Application eApp )
             return officecfg::Office::UI::ToolbarMode::ActiveImpress::get();
         case vcl::EnumContext::Application::Draw:
             return officecfg::Office::UI::ToolbarMode::ActiveDraw::get();
+        case vcl::EnumContext::Application::Base:
+            return officecfg::Office::UI::ToolbarMode::ActiveBase::get();
 
         default:
             break;
@@ -220,38 +227,14 @@ void SfxNotebookBar::UnlockNotebookBar()
     m_bLock = false;
 }
 
-bool SfxNotebookBar::IsActive(bool bConsiderSingleToolbar)
+namespace
 {
-    if (m_bHide)
-        return false;
-
-    vcl::EnumContext::Application eApp = vcl::EnumContext::Application::Any;
-
-    if (SfxViewFrame* pViewFrm = SfxViewFrame::Current())
-    {
-        const Reference<frame::XFrame>& xFrame = pViewFrm->GetFrame().GetFrameInterface();
-        if (!xFrame.is())
-            return false;
-
-        const Reference<frame::XModuleManager> xModuleManager  = frame::ModuleManager::create( ::comphelper::getProcessComponentContext() );
-        try
-        {
-            eApp = vcl::EnumContext::GetApplicationEnum(xModuleManager->identify(xFrame));
-        }
-        catch (css::uno::Exception& e)
-        {
-            SAL_WARN("sfx.appl", "SfxNotebookBar::IsActive(): " + e.Message);
-            return false;
-        }
-    }
-    else
-        return false;
-
+bool lcl_isActiveForApp(vcl::EnumContext::Application eApp, bool bConsiderSingleToolbar)
+{
     OUString appName(lcl_getAppName( eApp ));
 
     if (appName.isEmpty())
         return false;
-
 
     OUString aPath = "org.openoffice.Office.UI.ToolbarMode/Applications/" + appName;
 
@@ -284,6 +267,53 @@ bool SfxNotebookBar::IsActive(bool bConsiderSingleToolbar)
         }
     }
     return false;
+}
+
+bool lcl_isActiveForFrame(const Reference<frame::XFrame>& xFrame, bool bConsiderSingleToolbar)
+{
+    if (!xFrame.is())
+        return false;
+
+    vcl::EnumContext::Application eApp = vcl::EnumContext::Application::Any;
+    const Reference<frame::XModuleManager> xModuleManager  = frame::ModuleManager::create( ::comphelper::getProcessComponentContext() );
+    try
+    {
+        eApp = vcl::EnumContext::GetApplicationEnum(xModuleManager->identify(xFrame));
+    }
+    catch (css::uno::Exception& e)
+    {
+        SAL_WARN("sfx.appl", "SfxNotebookBar::IsActiveForFrame(): " + e.Message);
+        return false;
+    }
+
+    return lcl_isActiveForApp(eApp, bConsiderSingleToolbar);
+}
+}
+
+bool SfxNotebookBar::IsActive(bool bConsiderSingleToolbar)
+{
+    if (m_bHide)
+        return false;
+
+    if (SfxViewFrame* pViewFrm = SfxViewFrame::Current())
+    {
+        const Reference<frame::XFrame>& xFrame = pViewFrm->GetFrame().GetFrameInterface();
+        if (!xFrame.is())
+            return false;
+
+        return lcl_isActiveForFrame(xFrame, bConsiderSingleToolbar);
+    }
+
+    return false;
+}
+
+bool SfxNotebookBar::IsActiveForFrame(const Reference<frame::XFrame>& xFrame,
+                                      bool bConsiderSingleToolbar)
+{
+    if (m_bHide)
+        return false;
+
+    return lcl_isActiveForFrame(xFrame, bConsiderSingleToolbar);
 }
 
 void SfxNotebookBar::ExecMethod(SfxBindings& rBindings, const OUString& rUIName)
@@ -329,7 +359,7 @@ bool SfxNotebookBar::StateMethod(SystemWindow* pSysWindow,
             return false;
     }
 
-    if (IsActive())
+    if (xFrame.is() ? IsActiveForFrame(xFrame) : IsActive())
     {
         const css::uno::Reference<css::uno::XComponentContext>& xContext = comphelper::getProcessComponentContext();
         const Reference<frame::XModuleManager> xModuleManager  = frame::ModuleManager::create( xContext );

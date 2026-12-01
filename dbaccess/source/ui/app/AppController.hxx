@@ -28,6 +28,7 @@
 #include <TableCopyHelper.hxx>
 
 #include <com/sun/star/beans/XPropertyChangeListener.hpp>
+#include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XContainerListener.hpp>
 #include <com/sun/star/sdb/application/XDatabaseDocumentUI.hpp>
 #include <com/sun/star/ui/XContextMenuInterception.hpp>
@@ -91,6 +92,10 @@ namespace dbaui
     private:
 
         OTableCopyHelper::DropDescriptor            m_aAsyncDrop;
+
+        /** node of the ToolbarMode configuration for the Base module, watched to be able to apply
+            NotebookBar (ribbon) changes without an SfxViewFrame. */
+        css::uno::Reference< css::beans::XPropertySet > m_xToolbarModeConfig;
 
         SharedConnection        m_xDataSourceConnection;
         css::uno::Reference< css::sdbc::XDatabaseMetaData >
@@ -361,6 +366,12 @@ namespace dbaui
         virtual FeatureState    GetState(sal_uInt16 nId) const override;
         // execute a feature
         virtual void            Execute(sal_uInt16 nId, const css::uno::Sequence< css::beans::PropertyValue>& aArgs) override;
+
+        // XFrameActionListener
+        virtual void SAL_CALL   frameAction(const css::frame::FrameActionEvent& aEvent) override;
+
+        /** applies the NotebookBar (ribbon) configuration to our frame */
+        void                    impl_updateNotebookBar(bool bReload = false);
 
         // OGenericUnoController
         virtual void            onLoadedMenu( const css::uno::Reference< css::frame::XLayoutManager >& _xLayoutManager ) override;

@@ -43,6 +43,11 @@ public:
 
     static bool IsActive(bool bConsiderSingleToolbar = false);
 
+    /// Same as IsActive(), but determines the application from the given frame instead of the
+    /// current view frame. Needed by modules whose main window is not an SfxViewFrame (e.g. Base).
+    static bool IsActiveForFrame(const css::uno::Reference<css::frame::XFrame>& xFrame,
+                                 bool bConsiderSingleToolbar = false);
+
     /// Function to be called from the sdi's ExecMethod.
     static void ExecMethod(SfxBindings& rBindings, const OUString& rUIName);
 

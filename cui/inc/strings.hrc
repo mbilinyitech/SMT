@@ -399,6 +399,7 @@
 #define RID_CUISTR_UI_APPLY_TO_CALC                 NC_("RID_CUISTR_UI_APPLY_TO_CALC", "Apply to Calc")
 #define RID_CUISTR_UI_APPLY_TO_IMPRESS              NC_("RID_CUISTR_UI_APPLY_TO_IMPRESS", "Apply to Impress")
 #define RID_CUISTR_UI_APPLY_TO_DRAW                 NC_("RID_CUISTR_UI_APPLY_TO_DRAW", "Apply to Draw")
+#define RID_CUISTR_UI_APPLY_TO_BASE                 NC_("RID_CUISTR_UI_APPLY_TO_BASE", "Apply to Base")
 
 #define RID_CUISTR_UI_APPLYALL                      NC_("RID_SVXSTR_UI_APPLYALL", "Apply to All")
 

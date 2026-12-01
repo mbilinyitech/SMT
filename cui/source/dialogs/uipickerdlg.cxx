@@ -38,6 +38,8 @@ OUString lcl_GetApplyToText()
                 return CuiResId(RID_CUISTR_UI_APPLY_TO_IMPRESS);
             case vcl::EnumContext::Application::Draw:
                 return CuiResId(RID_CUISTR_UI_APPLY_TO_DRAW);
+            case vcl::EnumContext::Application::Base:
+                return CuiResId(RID_CUISTR_UI_APPLY_TO_BASE);
             default:
                 break;
         }
@@ -98,26 +100,40 @@ IMPL_LINK(UIPickerDialog, OnApplyClick, weld::Button&, rButton, void)
         officecfg::Office::UI::ToolbarMode::ActiveCalc::set(sCmd, aBatch);
         officecfg::Office::UI::ToolbarMode::ActiveImpress::set(sCmd, aBatch);
         officecfg::Office::UI::ToolbarMode::ActiveDraw::set(sCmd, aBatch);
+        officecfg::Office::UI::ToolbarMode::ActiveBase::set(sCmd, aBatch);
         aBatch->commit();
 
         const OUString sCurrentApp = UITabPage::GetCurrentApp();
-        if (SfxViewFrame::Current())
+        const auto& xContext = comphelper::getProcessComponentContext();
+        const utl::OConfigurationTreeRoot aAppNode(
+            xContext, u"org.openoffice.Office.UI.ToolbarMode/Applications/"_ustr, true);
+        if (sCurrentApp != "Writer")
+            aAppNode.setNodeValue(u"Writer/Active"_ustr, css::uno::Any(sCmd));
+        if (sCurrentApp != "Calc")
+            aAppNode.setNodeValue(u"Calc/Active"_ustr, css::uno::Any(sCmd));
+        if (sCurrentApp != "Impress")
+            aAppNode.setNodeValue(u"Impress/Active"_ustr, css::uno::Any(sCmd));
+        if (sCurrentApp != "Draw")
+            aAppNode.setNodeValue(u"Draw/Active"_ustr, css::uno::Any(sCmd));
+        if (sCurrentApp != "Base")
+            aAppNode.setNodeValue(u"Base/Active"_ustr, css::uno::Any(sCmd));
+        aAppNode.commit();
+    }
+    //apply to current module
+    if (!SfxViewFrame::Current())
+    {
+        // controller based modules (e.g. Base) have no view frame, the ToolbarMode command cannot
+        // reach them, so store the selected mode directly
+        const OUString sCurrentAppName = UITabPage::GetCurrentApp();
+        if (!sCurrentAppName.isEmpty() && sCurrentAppName != "Unsupported")
         {
             const auto& xContext = comphelper::getProcessComponentContext();
             const utl::OConfigurationTreeRoot aAppNode(
                 xContext, u"org.openoffice.Office.UI.ToolbarMode/Applications/"_ustr, true);
-            if (sCurrentApp != "Writer")
-                aAppNode.setNodeValue(u"Writer/Active"_ustr, css::uno::Any(sCmd));
-            if (sCurrentApp != "Calc")
-                aAppNode.setNodeValue(u"Calc/Active"_ustr, css::uno::Any(sCmd));
-            if (sCurrentApp != "Impress")
-                aAppNode.setNodeValue(u"Impress/Active"_ustr, css::uno::Any(sCmd));
-            if (sCurrentApp != "Draw")
-                aAppNode.setNodeValue(u"Draw/Active"_ustr, css::uno::Any(sCmd));
+            aAppNode.setNodeValue(sCurrentAppName + "/Active", css::uno::Any(sCmd));
             aAppNode.commit();
-        };
+        }
     }
-    //apply to current module
     comphelper::dispatchCommand(".uno:ToolbarMode?Mode:string=" + sCmd, {});
 }
 

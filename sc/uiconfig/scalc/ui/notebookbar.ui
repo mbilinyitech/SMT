@@ -4894,6 +4894,16 @@
                               </packing>
                             </child>
                             <child>
+                              <object class="GtkToolButton" id="btnInsertAutoSum">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:AutoSum</property>
+                              </object>
+                              <packing>
+                                <property name="expand">False</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
                               <object class="GtkToolButton" id="btnInsertFunctionBox">
                                 <property name="visible">True</property>
                                 <property name="action-name">.uno:FunctionBox</property>

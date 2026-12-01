@@ -31,4 +31,9 @@ $(eval $(call gb_UIConfig_add_toolbarfiles,modules/dbapp,\
 	dbaccess/uiconfig/dbapp/toolbar/toolbar \
 ))
 
+$(eval $(call gb_UIConfig_add_uifiles,modules/dbapp,\
+	dbaccess/uiconfig/dbapp/ui/notebookbar \
+	dbaccess/uiconfig/dbapp/ui/notebookbar_compact \
+))
+
 # vim: set noet sw=4 ts=4:

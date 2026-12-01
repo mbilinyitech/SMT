@@ -5424,16 +5424,16 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="boxLeftParaMargin">
+                          <object class="sfxlo-NotebookbarToolBox" id="boxIncIndent">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="show-arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="btnLayoutLeftParaMargin">
+                              <object class="GtkToolButton" id="btnLayoutIncIndent">
                                 <property name="visible">True</property>
                                 <property name="valign">center</property>
                                 <property name="vexpand">True</property>
-                                <property name="action-name">.uno:LeftParaMargin</property>
+                                <property name="action-name">.uno:IncrementIndent</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -5447,14 +5447,14 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="boxRightParaMargin">
+                          <object class="sfxlo-NotebookbarToolBox" id="boxDecIndent">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="show-arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="btnLayoutRightParaMargin">
+                              <object class="GtkToolButton" id="btnLayoutDecIndent">
                                 <property name="visible">True</property>
-                                <property name="action-name">.uno:RightParaMargin</property>
+                                <property name="action-name">.uno:DecrementIndent</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -5468,15 +5468,15 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="boxAboveSpacing">
+                          <object class="sfxlo-NotebookbarToolBox" id="boxLineSpacing">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="show-arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="btnLayoutAboveSpacing">
+                              <object class="GtkToolButton" id="btnLayoutLineSpacing">
                                 <property name="visible">True</property>
                                 <property name="margin-end">3</property>
-                                <property name="action-name">.uno:AboveSpacing</property>
+                                <property name="action-name">.uno:LineSpacing</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -5490,14 +5490,14 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="boxBelowSpacing">
+                          <object class="sfxlo-NotebookbarToolBox" id="boxParagraphDialog">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <child>
-                              <object class="GtkToolButton" id="btnLayoutBelowSpacing">
+                              <object class="GtkToolButton" id="btnLayoutParagraphDialog">
                                 <property name="visible">True</property>
                                 <property name="margin-end">3</property>
-                                <property name="action-name">.uno:BelowSpacing</property>
+                                <property name="action-name">.uno:ParagraphDialog</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>

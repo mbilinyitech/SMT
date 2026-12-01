@@ -236,6 +236,13 @@ void SAL_CALL OApplicationController::propertyChange( const PropertyChangeEvent&
 {
     SolarMutexGuard aSolarGuard;
     ::osl::MutexGuard aGuard( getMutex() );
+    if ( evt.PropertyName == u"Active"_ustr && m_xToolbarModeConfig.is()
+        && Reference< XInterface >( m_xToolbarModeConfig ) == evt.Source )
+    {
+        impl_updateNotebookBar();
+        return;
+    }
+
     if ( evt.PropertyName == PROPERTY_USER )
     {
         m_bNeedToReconnect = true;

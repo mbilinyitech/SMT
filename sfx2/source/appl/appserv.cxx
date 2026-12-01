@@ -968,7 +968,17 @@ void SfxApplication::MiscExec_Impl( SfxRequest& rReq )
             if (pViewFrame)
             {
                 xCurrentFrame = pViewFrame->GetFrame().GetFrameInterface();
+            }
+            else
+            {
+                // modules like Base use controller based frames which have no SfxViewFrame
+                Reference<frame::XDesktop2> xDesktop = frame::Desktop::create(xContext);
+                if (xDesktop.is())
+                    xCurrentFrame = xDesktop->getCurrentFrame();
+            }
 
+            if (xCurrentFrame.is())
+            {
                 const Reference<frame::XModuleManager> xModuleManager  = frame::ModuleManager::create( xContext );
                 eCurrentApp = vcl::EnumContext::GetApplicationEnum( xModuleManager->identify( xCurrentFrame ) );
 

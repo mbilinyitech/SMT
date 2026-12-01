@@ -81,6 +81,11 @@
 #include <sfx2/filedlghelper.hxx>
 #include <sfx2/docfilt.hxx>
 #include <sfx2/QuerySaveDocument.hxx>
+#include <sfx2/notebookbar/SfxNotebookBar.hxx>
+#include <officecfg/Office/UI/ToolbarMode.hxx>
+#include <comphelper/configurationhelper.hxx>
+#include <unotools/confignode.hxx>
+#include <vcl/syswin.hxx>
 
 #include <cppuhelper/exc_hlp.hxx>
 
@@ -308,6 +313,19 @@ void SAL_CALL OApplicationController::disposing()
     }
 
     m_aCurrentContainers.clear();
+
+    if ( m_xToolbarModeConfig.is() )
+    {
+        try
+        {
+            m_xToolbarModeConfig->removePropertyChangeListener( u"Active"_ustr, this );
+        }
+        catch ( const Exception& )
+        {
+        }
+        m_xToolbarModeConfig.clear();
+    }
+
     m_pSubComponentManager->disposing();
     m_pSelectionNotifier->disposing();
 
@@ -427,6 +445,23 @@ bool OApplicationController::Construct(vcl::Window* _pParent)
     OGenericUnoController::Construct( _pParent );
     getView()->Show();
 
+    // watch the toolbar mode of the Base module, we have no SfxViewFrame which would notify us
+    try
+    {
+        m_xToolbarModeConfig = Reference< XPropertySet >(
+            comphelper::ConfigurationHelper::openConfig(
+                comphelper::getProcessComponentContext(),
+                u"/org.openoffice.Office.UI.ToolbarMode/Applications/Base"_ustr,
+                comphelper::EConfigurationModes::ReadOnly ),
+            UNO_QUERY );
+        if ( m_xToolbarModeConfig.is() )
+            m_xToolbarModeConfig->addPropertyChangeListener( u"Active"_ustr, this );
+    }
+    catch ( const Exception& )
+    {
+        DBG_UNHANDLED_EXCEPTION( "dbaccess" );
+    }
+
     return true;
 }
 
@@ -532,6 +567,14 @@ FeatureState OApplicationController::GetState(sal_uInt16 _nId) const
 {
     FeatureState aReturn;
     aReturn.bEnabled = false;
+
+    if ( _nId == SID_NOTEBOOKBAR )
+    {
+        aReturn.bEnabled = true;
+        aReturn.aValue <<= sfx2::SfxNotebookBar::IsActive();
+        return aReturn;
+    }
+
     // check this first
     if ( !getContainer() || m_bReadOnly )
         return aReturn;
@@ -941,6 +984,12 @@ void OApplicationController::Execute(sal_uInt16 _nId, const Sequence< PropertyVa
     if ( isUserDefinedFeature( _nId ) )
     {
         OGenericUnoController::Execute( _nId, aArgs );
+        return;
+    }
+
+    if ( _nId == SID_NOTEBOOKBAR )
+    {
+        impl_updateNotebookBar( /* bReload */ true );
         return;
     }
 
@@ -2541,6 +2590,52 @@ void SAL_CALL OApplicationController::attachFrame( const Reference< XFrame > & i
     OGenericUnoController::attachFrame( i_rxFrame );
     if ( getFrame().is() )
         onAttachedFrame();
+}
+
+void OApplicationController::impl_updateNotebookBar( bool bReload )
+{
+    if ( !getContainer() )
+        return;
+
+    SystemWindow* pSysWindow = getContainer()->GetSystemWindow();
+    const Reference< XFrame > xFrame = getFrame();
+    if ( !pSysWindow || !xFrame.is() )
+        return;
+
+    // remember which UI file belongs to the selected mode, SfxNotebookBar reads it from the config
+    const utl::OConfigurationTreeRoot aAppNode(
+        comphelper::getProcessComponentContext(),
+        u"org.openoffice.Office.UI.ToolbarMode/Applications/Base"_ustr, false );
+    if ( aAppNode.isValid() )
+    {
+        const OUString sActiveMode = comphelper::getString( aAppNode.getNodeValue( u"Active"_ustr ) );
+        if ( !sActiveMode.isEmpty() && sActiveMode != "Default"
+             && officecfg::Office::UI::ToolbarMode::ActiveBase::get() != sActiveMode )
+            officecfg::Office::UI::ToolbarMode::ActiveBase::set( sActiveMode );
+    }
+
+    sfx2::SfxNotebookBar::StateMethod( pSysWindow, xFrame, u"modules/dbapp/ui/", bReload );
+
+    const bool bActive = sfx2::SfxNotebookBar::IsActiveForFrame( xFrame );
+
+    const Reference< XLayoutManager > xLayoutManager = getLayoutManager( xFrame );
+    if ( !xLayoutManager.is() )
+        return;
+
+    // the NotebookBar replaces the classic toolbar
+    const OUString aToolbar( u"private:resource/toolbar/toolbar"_ustr );
+    if ( bActive )
+        xLayoutManager->hideElement( aToolbar );
+    else
+        xLayoutManager->showElement( aToolbar );
+}
+
+void SAL_CALL OApplicationController::frameAction( const FrameActionEvent& aEvent )
+{
+    OGenericUnoController::frameAction( aEvent );
+
+    if ( aEvent.Action == FrameAction_FRAME_ACTIVATED || aEvent.Action == FrameAction_FRAME_UI_ACTIVATED )
+        impl_updateNotebookBar();
 }
 
 sal_Bool SAL_CALL OApplicationController::attachModel(const Reference< XModel > & _rxModel)

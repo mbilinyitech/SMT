@@ -9,6 +9,7 @@
 
 #include <uitabpage.hxx>
 
+#include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <comphelper/types.hxx>
 #include <dialmgr.hxx>
@@ -84,17 +85,19 @@ OUString UITabPage::GetCurrentMode()
 
 std::optional<vcl::EnumContext::Application> UITabPage::GetCurrentAppEnum()
 {
+    const auto& xContext = comphelper::getProcessComponentContext();
+
+    css::uno::Reference<css::frame::XFrame> xCurrentFrame;
     if (SfxViewFrame* pViewFrame = SfxViewFrame::Current())
-    {
-        const auto xCurrentFrame = pViewFrame->GetFrame().GetFrameInterface();
-        const auto& xContext = comphelper::getProcessComponentContext();
-        const auto xModuleManager = css::frame::ModuleManager::create(xContext);
-        return vcl::EnumContext::GetApplicationEnum(xModuleManager->identify(xCurrentFrame));
-    }
-    else
-    {
+        xCurrentFrame = pViewFrame->GetFrame().GetFrameInterface();
+    else // modules like Base use controller based frames without an SfxViewFrame
+        xCurrentFrame = css::frame::Desktop::create(xContext)->getCurrentFrame();
+
+    if (!xCurrentFrame.is())
         return std::nullopt;
-    }
+
+    const auto xModuleManager = css::frame::ModuleManager::create(xContext);
+    return vcl::EnumContext::GetApplicationEnum(xModuleManager->identify(xCurrentFrame));
 }
 
 OUString UITabPage::GetCurrentApp()

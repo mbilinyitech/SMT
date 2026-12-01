@@ -6016,7 +6016,7 @@
                       </packing>
                     </child>
                     <child>
-                      <object class="VclOptionalBox" id="Layout-Section-LeftParaMargin">
+                      <object class="VclOptionalBox" id="Layout-Section-IncIndent">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="valign">center</property>
@@ -6037,18 +6037,18 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="LeftParaMargin1">
+                          <object class="sfxlo-NotebookbarToolBox" id="IncIndent1">
                             <property name="visible">True</property>
                             <property name="can_focus">True</property>
                             <property name="valign">center</property>
                             <property name="vexpand">True</property>
                             <property name="show_arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="Layout-LeftParaMargin">
+                              <object class="GtkToolButton" id="Layout-IncIndent">
                                 <property name="visible">True</property>
                                 <property name="valign">center</property>
                                 <property name="vexpand">True</property>
-                                <property name="action_name">.uno:LeftParaMargin</property>
+                                <property name="action_name">.uno:IncrementIndent</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -6073,7 +6073,7 @@
                       </packing>
                     </child>
                     <child>
-                      <object class="VclOptionalBox" id="Layout-Section-RightParaMargin">
+                      <object class="VclOptionalBox" id="Layout-Section-DecIndent">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="valign">center</property>
@@ -6086,11 +6086,11 @@
                             <property name="vexpand">True</property>
                             <property name="show_arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="Layout-RightParaMargin">
+                              <object class="GtkToolButton" id="Layout-DecIndent">
                                 <property name="visible">True</property>
                                 <property name="valign">center</property>
                                 <property name="vexpand">True</property>
-                                <property name="action_name">.uno:RightParaMargin</property>
+                                <property name="action_name">.uno:DecrementIndent</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -6115,7 +6115,7 @@
                       </packing>
                     </child>
                     <child>
-                      <object class="VclOptionalBox" id="Layout-Section-AboveSpacing">
+                      <object class="VclOptionalBox" id="Layout-Section-LineSpacing">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="valign">center</property>
@@ -6128,11 +6128,11 @@
                             <property name="vexpand">True</property>
                             <property name="show_arrow">False</property>
                             <child>
-                              <object class="GtkToolButton" id="Layout-AboveSpacing">
+                              <object class="GtkToolButton" id="Layout-LineSpacing">
                                 <property name="visible">True</property>
                                 <property name="valign">center</property>
                                 <property name="vexpand">True</property>
-                                <property name="action_name">.uno:AboveSpacing</property>
+                                <property name="action_name">.uno:LineSpacing</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
@@ -6157,7 +6157,7 @@
                       </packing>
                     </child>
                     <child>
-                      <object class="VclOptionalBox" id="Layout-Section-BelowSpacing">
+                      <object class="VclOptionalBox" id="Layout-Section-ParagraphDialog">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="valign">center</property>
@@ -6169,11 +6169,11 @@
                             <property name="valign">center</property>
                             <property name="vexpand">True</property>
                             <child>
-                              <object class="GtkToolButton" id="Layout-BelowSpacing">
+                              <object class="GtkToolButton" id="Layout-ParagraphDialog">
                                 <property name="visible">True</property>
                                 <property name="valign">center</property>
                                 <property name="vexpand">True</property>
-                                <property name="action_name">.uno:BelowSpacing</property>
+                                <property name="action_name">.uno:ParagraphDialog</property>
                               </object>
                               <packing>
                                 <property name="expand">True</property>
