@@ -82,6 +82,7 @@
 #include <sfx2/docfilt.hxx>
 #include <sfx2/QuerySaveDocument.hxx>
 #include <sfx2/notebookbar/SfxNotebookBar.hxx>
+#include <smt_ribbon/smt_ribbon.hxx>
 #include <officecfg/Office/UI/ToolbarMode.hxx>
 #include <comphelper/configurationhelper.hxx>
 #include <unotools/confignode.hxx>
@@ -2602,16 +2603,17 @@ void OApplicationController::impl_updateNotebookBar( bool bReload )
     if ( !pSysWindow || !xFrame.is() )
         return;
 
-    // remember which UI file belongs to the selected mode, SfxNotebookBar reads it from the config
+    // the Rust ribbon engine decides which UI file belongs to the selected mode
     const utl::OConfigurationTreeRoot aAppNode(
         comphelper::getProcessComponentContext(),
         u"org.openoffice.Office.UI.ToolbarMode/Applications/Base"_ustr, false );
     if ( aAppNode.isValid() )
     {
         const OUString sActiveMode = comphelper::getString( aAppNode.getNodeValue( u"Active"_ustr ) );
-        if ( !sActiveMode.isEmpty() && sActiveMode != "Default"
-             && officecfg::Office::UI::ToolbarMode::ActiveBase::get() != sActiveMode )
-            officecfg::Office::UI::ToolbarMode::ActiveBase::set( sActiveMode );
+        const OUString sUiFile = smt::ribbon::resolveUiFile( u"Base"_ustr, sActiveMode );
+        if ( !sUiFile.isEmpty()
+             && officecfg::Office::UI::ToolbarMode::ActiveBase::get() != sUiFile )
+            officecfg::Office::UI::ToolbarMode::ActiveBase::set( sUiFile );
     }
 
     sfx2::SfxNotebookBar::StateMethod( pSysWindow, xFrame, u"modules/dbapp/ui/", bReload );

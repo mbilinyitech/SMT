@@ -201,3 +201,7 @@ gdb.txt
 # Android builds
 /android/jniLibs/
 /android/obj/
+
+# Rust ribbon engine build artifacts
+/smt_ribbon/target/
+/smt_ribbon/smt_ribbon.oxt

@@ -131,6 +131,7 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	sal \
 	salhelper \
 	sax \
+	smt_ribbon \
 	$(if $(ENABLE_WASM_STRIP_CALC),, \
 	sc \
 	scaddins \

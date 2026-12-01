@@ -36,6 +36,7 @@ $(eval $(call gb_Library_use_externals,dbu,\
 
 $(eval $(call gb_Library_use_libraries,dbu,\
     comphelper \
+    smt_ribbon \
     cppu \
     cppuhelper \
     dba \

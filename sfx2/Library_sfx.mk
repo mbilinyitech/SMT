@@ -46,6 +46,7 @@ $(eval $(call gb_Library_add_defs,sfx,-DSFX2_DLLIMPLEMENTATION))
 
 $(eval $(call gb_Library_use_libraries,sfx,\
     basegfx \
+    smt_ribbon \
     comphelper \
     cppu \
     cppuhelper \

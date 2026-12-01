@@ -3145,6 +3145,10 @@ AC_ARG_ENABLE(rust-uno,
     AS_HELP_STRING([--enable-rust-uno],
         [Enable experimental Rust UNO support.]))
 
+AC_ARG_ENABLE(rust-ribbon,
+    AS_HELP_STRING([--enable-rust-ribbon],
+        [Enable the Rust ribbon (NotebookBar) engine. Requires cargo.]))
+
 dnl ===================================================================
 dnl Branding
 dnl ===================================================================
@@ -6060,10 +6064,20 @@ else
 fi
 AC_SUBST(ENABLE_RUST_UNO)
 
-if test "$WITH_YRS" = "yes" -o "$ENABLE_RUST_UNO" = "TRUE"; then
+AC_MSG_CHECKING([whether to enable the Rust ribbon engine])
+if test "$enable_rust_ribbon" = "yes"; then
+    ENABLE_RUST_RIBBON=TRUE
+    AC_MSG_RESULT([yes])
+else
+    ENABLE_RUST_RIBBON=
+    AC_MSG_RESULT([no])
+fi
+AC_SUBST(ENABLE_RUST_RIBBON)
+
+if test "$WITH_YRS" = "yes" -o "$ENABLE_RUST_UNO" = "TRUE" -o "$ENABLE_RUST_RIBBON" = "TRUE"; then
     AC_PATH_PROG([CARGO], [cargo])
     if test -z "${CARGO}"; then
-        AC_MSG_ERROR([install cargo to build rust components or use --without-yrs/--disable-rust-uno])
+        AC_MSG_ERROR([install cargo to build rust components or use --without-yrs/--disable-rust-uno/--disable-rust-ribbon])
     fi
 fi
 

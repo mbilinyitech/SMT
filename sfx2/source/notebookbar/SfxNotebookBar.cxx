@@ -21,6 +21,7 @@
 #include <com/sun/star/frame/UnknownModuleException.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <officecfg/Office/UI/ToolbarMode.hxx>
+#include <smt_ribbon/smt_ribbon.hxx>
 #include <com/sun/star/frame/XModuleManager.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -29,6 +30,8 @@
 #include <framework/addonsoptions.hxx>
 #include <vcl/notebookbar/NotebookBarAddonsItem.hxx>
 #include <vector>
+
+#include <span>
 #include <unordered_map>
 
 using namespace sfx2;
@@ -253,20 +256,20 @@ bool lcl_isActiveForApp(vcl::EnumContext::Application eApp, bool bConsiderSingle
     const utl::OConfigurationNode aModesNode = aAppNode.openNode(u"Modes"_ustr);
     const Sequence<OUString> aModeNodeNames( aModesNode.getNodeNames() );
 
+    std::vector<smt::ribbon::ModeEntry> aModes;
+    aModes.reserve(aModeNodeNames.size());
     for ( const auto& rModeNodeName : aModeNodeNames )
     {
         const utl::OConfigurationNode aModeNode( aModesNode.openNode( rModeNodeName ) );
         if ( !aModeNode.isValid() )
             continue;
 
-        OUString aCommandArg = comphelper::getString( aModeNode.getNodeValue( u"CommandArg"_ustr ) );
-
-        if ( aCommandArg == aActive )
-        {
-            return comphelper::getBOOL( aModeNode.getNodeValue( u"HasNotebookbar"_ustr ) );
-        }
+        aModes.push_back({ comphelper::getString( aModeNode.getNodeValue( u"CommandArg"_ustr ) ),
+                           comphelper::getBOOL( aModeNode.getNodeValue( u"HasNotebookbar"_ustr ) ) });
     }
-    return false;
+
+    // the decision is made by the Rust ribbon engine
+    return smt::ribbon::shouldShow( aActive, aModes );
 }
 
 bool lcl_isActiveForFrame(const Reference<frame::XFrame>& xFrame, bool bConsiderSingleToolbar)
